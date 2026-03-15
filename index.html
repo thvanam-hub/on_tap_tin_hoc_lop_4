@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Tin Học Lớp 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Quicksand', sans-serif; background: #f0f9ff; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); }
+        .btn-option { transition: all 0.2s; border: 2px solid #e2e8f0; }
+        .btn-option:hover { border-color: #3b82f6; background: #eff6ff; }
+        .btn-option.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+        .btn-option.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        @keyframes bounce-small { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .animate-bounce-small { animation: bounce-small 2s infinite; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="game-container" class="max-w-3xl mx-auto">
+        <div id="start-screen" class="glass rounded-3xl p-8 text-center shadow-xl border-b-4 border-blue-500">
+            <div class="text-6xl mb-6 animate-bounce-small">🖥️</div>
+            <h1 class="text-3xl font-bold text-blue-700 mb-4">Thử Thách Tin Học Lớp 4</h1>
+            <p class="text-slate-600 mb-8 font-medium">Bạn đã sẵn sàng vượt qua 10 câu hỏi trắc nghiệm và các câu hỏi tự luận chưa?</p>
+            <button onclick="startGame()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-2xl shadow-lg transition-transform active:scale-95 text-xl">Bắt đầu ngay 🚀</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-4 px-2">
+                <span id="question-number" class="font-bold text-blue-600 bg-blue-100 px-4 py-1 rounded-full text-sm">Câu 1/12</span>
+                <span id="score" class="font-bold text-orange-500 bg-orange-100 px-4 py-1 rounded-full text-sm">⭐ 0 điểm</span>
+            </div>
+            
+            <div class="w-full bg-slate-200 h-3 rounded-full mb-6 overflow-hidden">
+                <div id="progress" class="progress-bar bg-blue-500 h-full w-0"></div>
+            </div>
+
+            <div class="glass rounded-3xl p-6 md:p-8 shadow-lg min-h-[400px] flex flex-col">
+                <h2 id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-8 leading-relaxed">Đang tải câu hỏi...</h2>
+                
+                <div id="options-container" class="grid grid-cols-1 gap-4">
+                    </div>
+
+                <div id="essay-container" class="hidden space-y-4">
+                    <textarea id="essay-input" rows="4" class="w-full p-4 border-2 border-blue-200 rounded-2xl focus:border-blue-500 focus:outline-none text-slate-700" placeholder="Nhập câu trả lời của bạn vào đây..."></textarea>
+                    <div class="flex gap-2">
+                        <button onclick="showHint()" class="flex-1 bg-amber-100 text-amber-700 font-bold py-3 rounded-xl hover:bg-amber-200 flex items-center justify-center gap-2">
+                            💡 Xem gợi ý
+                        </button>
+                        <button onclick="nextQuestion()" class="flex-1 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 shadow-lg transition-all active:scale-95">
+                            Tiếp tục ➡
+                        </button>
+                    </div>
+                    <div id="hint-text" class="hidden p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm italic animate-fade-in"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden glass rounded-3xl p-8 text-center shadow-xl border-b-4 border-green-500">
+            <div class="text-7xl mb-6">🏆</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Hoàn thành xuất sắc!</h2>
+            <p id="final-score" class="text-2xl font-bold text-blue-600 mb-6"></p>
+            <p class="text-slate-600 mb-8">Bạn đã nắm vững kiến thức Tin học lớp 4 rồi đấy. Hãy tiếp tục phát huy nhé!</p>
+            <button onclick="location.reload()" class="bg-slate-800 text-white font-bold py-4 px-10 rounded-2xl shadow-lg transition-transform active:scale-95">Chơi lại 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                type: 'choice',
+                q: "Nháy chuột vào tên dải lệnh nào sau đây để mở các hiệu ứng chuyển trang chiếu trong PowerPoint?",
+                options: ["Design", "Layout", "Home", "Transitions"],
+                correct: 3
+            },
+            {
+                type: 'choice',
+                q: "Màn hình làm việc của phần mềm soạn thảo văn bản KHÔNG có thành phần nào sau đây?",
+                options: ["Con trỏ soạn thảo", "Biểu tượng thư mục", "Vùng soạn thảo", "Dải lệnh"],
+                correct: 1
+            },
+            {
+                type: 'choice',
+                q: "Để lưu tệp văn bản (Save), em nháy chuột chọn thực đơn nào?",
+                options: ["Insert", "View", "File", "Format"],
+                correct: 2
+            },
+            {
+                type: 'choice',
+                q: "Khẳng định nào sau đây là SAI về thao tác soạn thảo?",
+                options: [
+                    "Di chuyển là đưa văn bản sang vị trí mới",
+                    "Sao chép là tạo ra phần văn bản giống hệt ở vị trí mới",
+                    "Sao chép và di chuyển cho kết quả giống hệt nhau",
+                    "Di chuyển sẽ làm mất văn bản ở vị trí cũ"
+                ],
+                correct: 2
+            },
+            {
+                type: 'choice',
+                q: "Để gõ được kí tự TRÊN của phím có hai kí tự, em cần nhấn giữ phím nào?",
+                options: ["Ctrl", "Shift", "Caps Lock", "Tab"],
+                correct: 1
+            },
+            {
+                type: 'choice',
+                q: "Chương trình máy tính là gì?",
+                options: [
+                    "Là một trò chơi giải trí",
+                    "Gồm các câu lệnh được sắp xếp theo thứ tự xác định",
+                    "Là các biểu tượng trên màn hình",
+                    "Là bàn phím và con chuột"
+                ],
+                correct: 1
+            },
+            {
+                type: 'choice',
+                q: "Trong Scratch, để thay đổi ngôn ngữ sang tiếng Việt, em nháy chuột vào biểu tượng nào?",
+                options: ["Hình Tập tin", "Hình Chỉnh sửa", "Hình Quả địa cầu", "Hình Ngôi nhà"],
+                correct: 2
+            },
+            {
+                type: 'choice',
+                q: "Khi lập trình Scratch, bước đầu tiên em cần làm là gì?",
+                options: ["Kéo thả lệnh", "Chọn nhân vật", "Chọn nhóm lệnh", "Chạy chương trình"],
+                correct: 1
+            },
+            {
+                type: 'choice',
+                q: "Phím nào giúp em viết hoa tất cả các chữ cái mà không cần nhấn giữ?",
+                options: ["Shift", "Ctrl", "Caps Lock", "Alt"],
+                correct: 2
+            },
+            {
+                type: 'choice',
+                q: "Lệnh 'Move 10 steps' trong Scratch dùng để làm gì?",
+                options: ["Xoay nhân vật", "Thay đổi màu sắc", "Di chuyển nhân vật", "Biến mất"],
+                correct: 2
+            },
+            {
+                type: 'essay',
+                q: "Câu hỏi tự luận 1: Các trò chơi trên máy tính được tạo ra bằng cách nào? Một chương trình máy tính gồm những gì?",
+                hint: "Gợi ý: Trò chơi được tạo ra bằng cách 'Viết chương trình'. Một chương trình thì tập hợp các 'Câu lệnh' được sắp xếp theo một 'Thứ tự' nhất định."
+            },
+            {
+                type: 'essay',
+                q: "Câu hỏi tự luận 2: Trình bày cách sử dụng âm thanh trong Scratch và âm thanh thường được sử dụng khi nào?",
+                hint: "Gợi ý: Em vào nhóm lệnh 'Âm thanh' (Sound). Âm thanh thường dùng khi nhân vật va chạm, bắt đầu trò chơi hoặc khi chiến thắng để tạo sự sinh động."
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('question-number').innerText = `Câu ${currentIdx + 1}/${questions.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress').style.width = `${((currentIdx) / questions.length) * 100}%`;
+            
+            const optionsContainer = document.getElementById('options-container');
+            const essayContainer = document.getElementById('essay-container');
+            optionsContainer.innerHTML = '';
+            essayContainer.classList.add('hidden');
+            document.getElementById('hint-text').classList.add('hidden');
+
+            if (q.type === 'choice') {
+                q.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = "btn-option w-full p-4 rounded-2xl text-left font-semibold text-slate-700 flex items-center gap-4";
+                    btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-blue-600 border border-blue-200">${String.fromCharCode(65 + i)}</span> ${opt}`;
+                    btn.onclick = () => checkAnswer(i, btn);
+                    optionsContainer.appendChild(btn);
+                });
+            } else {
+                essayContainer.classList.remove('hidden');
+                document.getElementById('essay-input').value = '';
+            }
+        }
+
+        function checkAnswer(selected, btn) {
+            const q = questions[currentIdx];
+            const buttons = document.querySelectorAll('.btn-option');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === q.correct) {
+                btn.classList.add('correct');
+                score += 10;
+                document.getElementById('score').innerText = `⭐ ${score} điểm`;
+            } else {
+                btn.classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+            }
+
+            setTimeout(nextQuestion, 1500);
+        }
+
+        function showHint() {
+            const hintBox = document.getElementById('hint-text');
+            hintBox.innerText = questions[currentIdx].hint;
+            hintBox.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (questions[currentIdx].type === 'essay') score += 5; // Tạm cộng điểm cho tự luận
+            
+            currentIdx++;
+            if (currentIdx < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `Tổng điểm: ${score}`;
+        }
+    </script>
+</body>
+</html>
